@@ -22,7 +22,9 @@ test("real Loader registers and unloads both tools without Python installed", as
     await ctx.plugin(Loader);
     ctx.loader.builtins.include = Include;
     const rows = [
+      "@deepseek-ai/dsh-session-projection",
       "@deepseek-ai/dsh-system-prompt",
+      "@deepseek-ai/dsh-tool-registry-native",
       "@deepseek-ai/dsh-tools",
       "@deepseek-ai/dsh-fs-local",
       "@deepseek-ai/dsh-subprocess-local",
@@ -70,7 +72,9 @@ test(
       await ctx.plugin(Loader);
       ctx.loader.builtins.include = Include;
       const names = [
+        "@deepseek-ai/dsh-session-projection",
         "@deepseek-ai/dsh-system-prompt",
+        "@deepseek-ai/dsh-tool-registry-native",
         "@deepseek-ai/dsh-tools",
         "@deepseek-ai/dsh-fs-local",
         "@deepseek-ai/dsh-subprocess-local",
@@ -135,13 +139,20 @@ test(
         args: unknown,
         signal = new AbortController().signal,
       ) =>
-        ctx.tools.execute({
-          name,
-          arguments: args,
-          callId: ToolCallId("reader-" + serial++),
-          agent: owner,
-          signal,
-        });
+        (
+          await ctx.tools.execute({
+            calls: [
+              {
+                type: "tool-call",
+                name,
+                arguments: JSON.stringify(args),
+                id: ToolCallId("reader-" + serial++),
+              },
+            ],
+            agent: owner,
+            signal,
+          })
+        ).results[0].result;
       const r = await call("search_document", {
         file_path: path,
         keywords: ["openstack"],

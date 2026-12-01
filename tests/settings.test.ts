@@ -23,7 +23,7 @@ test("real settings save persists, live references update without remount, stale
       cwd: root,
       home: join(root, "home"),
       startedBundles: [],
-      overlays: [],
+      overlayPaths: [],
       telemetryDisabledEnv: undefined,
     };
     await writeFile(
@@ -37,7 +37,9 @@ test("real settings save persists, live references update without remount, stale
     );
     await writeFile(join(root, "cordis.yml"), "[]\n");
     const names = [
+      "@deepseek-ai/dsh-session-projection",
       "@deepseek-ai/dsh-system-prompt",
+      "@deepseek-ai/dsh-tool-registry-native",
       "@deepseek-ai/dsh-tools",
       "@deepseek-ai/dsh-fs-local",
       "@deepseek-ai/dsh-subprocess-local",
@@ -96,7 +98,7 @@ test("real settings save persists, live references update without remount, stale
       "vision-a",
     );
     assert.equal(
-      snapshotConfig(fiber!.config as LiveConfig).vision.model,
+      snapshotConfig(fiber!.effectiveConfig as LiveConfig).vision.model,
       "vision-a",
     );
     assert.ok((await readFile(profile.patchPath, "utf8")).includes("vision-a"));

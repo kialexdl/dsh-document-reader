@@ -1,20 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildModelCatalog } from "@deepseek-ai/dsh-api-session-controller";
 import { LlmAdapter } from "@deepseek-ai/dsh-llm";
 import { catalogFixture, imageModel } from "./model-catalog-fixture.js";
 import { visualGroups } from "../src/client/model-options.js";
 
-test("real pi-ai config → host/client Gateways preserves image capability missing in session catalog", async () => {
+test("real pi-ai config → host/client Gateways preserves image capability", async () => {
   const f = await catalogFixture();
   try {
-    const legacy = await buildModelCatalog(f.host, {
-      provider: "codeagent",
-      model: imageModel,
-    });
-    assert.equal(legacy.groups[0]!.models.length, 7);
-    assert.equal("inputModalities" in legacy.groups[0]!.models[0]!, false);
-    assert.equal(visualGroups(legacy.groups)[0]!.models.length, 0);
+    const advertised = await f.host.llm.listModels("codeagent");
+    assert.equal(advertised.length, 7);
     const result = await f.client.remote.documentReaderModels.catalog();
     assert.equal(result.ok, true);
     if (!result.ok) throw Error(result.error.message);

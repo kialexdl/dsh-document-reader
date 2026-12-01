@@ -1,10 +1,10 @@
 # GitHub 地址界面安装
 
-构建基线：DSH 0.2.1-alpha.1；宿主兼容范围：`>=0.2.0-rc.2 <0.3.0-0`；插件版本为 0.3.4。指定图片直接同步解析，成功后缓存；详见 [0.3.4 升级说明](upgrade-0.3.4.md)。
+构建基线：DSH 0.2.3-alpha.3；宿主兼容范围：`>=0.2.0-rc.2 <0.3.0-0`；插件版本为 0.3.6。详见 [0.3.6 升级说明](upgrade-0.3.6.md)。
 
 ## 当前发布状态
 
-安装地址：[https://github.com/kialexdl/dsh-document-reader](https://github.com/kialexdl/dsh-document-reader)。仓库包含 0.3.4 源码及同版本预构建产物。实际远程 DSH 界面安装仍需在目标环境验收，发布源码不代表该安装流程已实测。
+安装地址：[https://github.com/kialexdl/dsh-document-reader](https://github.com/kialexdl/dsh-document-reader)。仓库包含 0.3.6 源码及同版本预构建产物。实际远程 DSH 界面安装仍需在目标环境验收，发布源码不代表该安装流程已实测。
 
 ## 用户安装流程
 
@@ -62,19 +62,19 @@ pnpm package:source
 
 `pnpm check` 完成 TypeScript / 前端构建、Node 测试和包内容检查。若已安装 Python 测试环境，应设置 `DOCUMENT_READER_TEST_PYTHON` 以运行真实 Loader 集成测试，并单独运行 Python 测试。未设置时 Node 集成测试会明确跳过。
 
-- `dist/dsh-document-reader-0.3.4-github.zip`：包含源码、测试、锁文件和 lib，可作为 GitHub 仓库目录；不包含 node_modules、venv 或密钥。
-- `dist/dsh-document-reader-0.3.4-source.zip`：只含源码、测试、锁文件等，不含 lib；不能原样作为免构建的 GitHub 安装仓库。
+- `dist/dsh-document-reader-0.3.6-github.zip`：包含源码、测试、锁文件和 lib，可作为 GitHub 仓库目录；不包含 node_modules、venv 或密钥。
+- `dist/dsh-document-reader-0.3.6-source.zip`：只含源码、测试、锁文件等，不含 lib；不能原样作为免构建的 GitHub 安装仓库。
 - 普通 npm / pnpm pack 安装包：通过 package.json 的 files 列表包含 lib、Python、提示词、安装脚本、文档和 Cordis patch。
 
 不要为纯 GitHub 安装再添加 prepare/prepack/install/postinstall。编译产物必须与所提交的源代码同批验证。
 
 ## 更新已安装版本
 
-当前 DSH 界面没有独立的版本更新选择器。更新前记录现有配置，通过插件管理卸载旧包，再用目标版本的 GitHub 地址重新安装、启用，并重启 DSH、刷新浏览器。源码文件替换不等同于运行中的后端已重新加载。不要自行假定卸载一定保留所有自定义配置。
+更新前记录现有配置，在 DSH 插件管理中按当前宿主提供的更新方式重新安装或更新，确保目标版本已启用，并按提示重载或重启 DSH、刷新浏览器。源码文件替换不等同于运行中的后端已重新加载。不要自行假定卸载一定保留所有自定义配置。
 
 ## 验收清单
 
-- 界面安装成功，插件显示 0.3.4，并可从停用切换为启用。
+- 界面安装成功，插件显示 0.3.6，并可从停用切换为启用。
 - 配置页面和服务商 / 图片模型选项正常，保存后重新打开保持正确值。
 - 原生文字文档读取和关键词搜索正常，结果有来源定位。
 - Python 未配置时插件仍可安装、启用，实际转换时给出明确依赖错误。

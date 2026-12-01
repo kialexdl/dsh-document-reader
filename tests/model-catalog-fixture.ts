@@ -144,7 +144,9 @@ export async function catalogFixture(fullPlugin = false) {
       await host.plugin(Loader);
       host.loader.builtins.include = Include;
       const modules = [
+        "@deepseek-ai/dsh-session-projection",
         "@deepseek-ai/dsh-system-prompt",
+        "@deepseek-ai/dsh-tool-registry-native",
         "@deepseek-ai/dsh-tools",
         "@deepseek-ai/dsh-fs-local",
         "@deepseek-ai/dsh-subprocess-local",

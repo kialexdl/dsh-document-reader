@@ -11,7 +11,7 @@ test("shipped manifest passes the installed DSH boot guard without a version exe
     readFileSync(new URL("../package.json", import.meta.url), "utf8"),
   );
   // Exercise the real startup check, including optional host dependencies.
-  assert.equal(getDshRuntimeVersion(), "0.2.1-rc.2");
+  assert.equal(getDshRuntimeVersion(), "0.2.3-alpha.3");
   assert.equal(evaluatePluginCompatibility(manifest, {}), undefined);
   // Versions before the new lower bound remain unsupported.
   const oldHost = evaluatePluginCompatibility(manifest, {}, "0.1.7-rc.2");
@@ -30,12 +30,12 @@ test("DSH boot guard accepts the supported range and rejects both boundaries", (
   assert.equal(peers.length, 10);
   for (const [name, range] of peers) {
     assert.equal(range, ">=0.2.0-rc.2 <0.3.0-0", name);
-    assert.ok(
-      ["0.2.1-rc.1", "0.2.1-rc.2"].includes(manifest.devDependencies[name]),
-      name,
-    );
+    assert.ok(["0.2.3-alpha.3"].includes(manifest.devDependencies[name]), name);
   }
-  assert.equal(manifest.devDependencies["@deepseek-ai/cordis"], "4.0.5");
+  assert.equal(
+    manifest.devDependencies["@deepseek-ai/cordis"],
+    "4.2.0-alpha.2",
+  );
   for (const version of [
     "0.2.0-rc.2",
     "0.2.0-rc.3",
@@ -44,6 +44,7 @@ test("DSH boot guard accepts the supported range and rejects both boundaries", (
     "0.2.1-rc.1",
     "0.2.1",
     "0.2.2-alpha.1",
+    "0.2.3-alpha.3",
     "0.2.9",
   ]) {
     assert.equal(
