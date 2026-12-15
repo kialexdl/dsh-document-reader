@@ -6,87 +6,84 @@ import {
   getDshRuntimeVersion,
 } from "@deepseek-ai/dsh-app-boot";
 
-test("shipped manifest passes the installed DSH boot guard without a version exemption", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-  );
-  // Exercise the real startup check, including optional host dependencies.
-  assert.equal(getDshRuntimeVersion(), "0.2.3-alpha.3");
-  assert.equal(evaluatePluginCompatibility(manifest, {}), undefined);
-  // Versions before the new lower bound remain unsupported.
-  const oldHost = evaluatePluginCompatibility(manifest, {}, "0.1.7-rc.2");
-  assert.ok(oldHost);
-  assert.equal(oldHost.exempted, false);
-  assert.equal(Object.keys(oldHost.requirements).length, 1);
+const manifest = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+);
+const dshRange = ">=0.3.0-rc.1 <0.4.0-0";
+const baseline = "0.3.0-rc.2";
+const peers = Object.entries(manifest.peerDependencies).filter(([name]) =>
+  name.startsWith("@deepseek-ai/dsh-"),
+);
+
+test("installed DSH accepts the shipped manifest without an exemption", () => {
+  const runtime = getDshRuntimeVersion();
+  assert.equal(evaluatePluginCompatibility(manifest, {}), undefined, runtime);
 });
 
-test("DSH boot guard accepts the supported range and rejects both boundaries", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-  );
-  const peers = Object.entries(manifest.peerDependencies).filter(([name]) =>
-    name.startsWith("@deepseek-ai/dsh-"),
-  );
+test("runtime and optional DSH peers share one range, development uses one exact release", () => {
+  assert.equal(manifest.engines.dsh, dshRange);
   assert.equal(peers.length, 10);
   for (const [name, range] of peers) {
-    assert.equal(range, ">=0.2.0-rc.2 <0.3.0-0", name);
-    assert.ok(["0.2.3-alpha.3"].includes(manifest.devDependencies[name]), name);
+    assert.equal(range, dshRange, name);
+    assert.equal(manifest.devDependencies[name], baseline, name);
   }
-  assert.equal(
-    manifest.devDependencies["@deepseek-ai/cordis"],
-    "4.2.0-alpha.2",
-  );
-  for (const version of [
-    "0.2.0-rc.2",
-    "0.2.0-rc.3",
-    "0.2.0",
-    "0.2.1-rc.2",
-    "0.2.1-rc.1",
-    "0.2.1",
-    "0.2.2-alpha.1",
-    "0.2.3-alpha.3",
-    "0.2.9",
-  ]) {
-    assert.equal(
-      evaluatePluginCompatibility(manifest, {}, version),
-      undefined,
-      version,
-    );
-  }
-  for (const version of [
-    "0.1.7-rc.2",
-    "0.2.0-alpha.1",
-    "0.2.0-rc.1",
-    "0.3.0-alpha.1",
-    "0.3.0-rc.1",
-    "0.3.0",
-    "1.0.0",
-  ]) {
-    const result = evaluatePluginCompatibility(manifest, {}, version);
-    assert.ok(result, version);
-    assert.equal(result.exempted, false, version);
-    assert.equal(Object.keys(result.requirements).length, 1, version);
+  assert.equal(manifest.devDependencies["@deepseek-ai/cordis"], "4.2.0");
+  for (const [name, version] of Object.entries(manifest.devDependencies)) {
+    if (name.startsWith("@deepseek-ai/dsh-"))
+      assert.equal(version, baseline, name);
   }
 });
 
-// New hosts prioritize the explicit runtime range; old hosts still use DSH peers.
-test("runtime engine takes priority while legacy peers preserve the lower bound", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-  );
-  assert.equal(manifest.engines.dsh, ">=0.2.0-rc.2 <0.3.0-0");
+// Exercise DSH's actual range rules. Future versions here are inputs to
+// the guard only, not claims that the corresponding runtimes were tested.
+const { engines, ...legacy } = manifest;
+for (const [label, candidate, expected] of [
+  ["engines.dsh", manifest, { "engines.dsh": dshRange }],
+  ["peer fallback", legacy, Object.fromEntries(peers)],
+] as const) {
+  test(`${label} admits later 0.3 releases and excludes 0.4 prereleases`, () => {
+    for (const version of [
+      "0.3.0-rc.1",
+      baseline,
+      "0.3.0-rc.10",
+      "0.3.0",
+      "0.3.1-alpha.1",
+      "0.3.1-rc.1",
+      "0.3.1",
+      "0.3.99",
+    ]) {
+      assert.equal(
+        evaluatePluginCompatibility(candidate, {}, version),
+        undefined,
+        version,
+      );
+    }
+    for (const version of [
+      "0.1.7-rc.2",
+      "0.2.3-alpha.4",
+      "0.3.0-alpha.1",
+      "0.3.0-rc.0",
+      "0.4.0-0",
+      "0.4.0-alpha.1",
+      "0.4.0-rc.1",
+      "0.4.0",
+      "1.0.0",
+    ]) {
+      const issue = evaluatePluginCompatibility(candidate, {}, version);
+      assert.ok(issue, version);
+      assert.equal(issue.exempted, false, version);
+      assert.deepEqual(issue.requirements, expected, version);
+    }
+  });
+}
+
+test("an explicit engine range takes priority over legacy peers", () => {
   const changedPeers = {
     ...manifest,
     peerDependencies: { "@deepseek-ai/dsh-tools": "99.0.0" },
   };
   assert.equal(
-    evaluatePluginCompatibility(changedPeers, {}, "0.2.1-rc.2"),
+    evaluatePluginCompatibility(changedPeers, {}, baseline),
     undefined,
   );
-  const { engines, ...legacy } = manifest;
-  assert.equal(
-    evaluatePluginCompatibility(legacy, {}, "0.2.0-rc.2"),
-    undefined,
-  );
-  assert.ok(evaluatePluginCompatibility(legacy, {}, "0.2.0-rc.1"));
 });

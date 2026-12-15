@@ -1,6 +1,6 @@
 # dsh-document-reader
 
-DSH 原生文档读取与关键词查找插件。支持 PDF、DOCX、PPTX、XLSX、XLS、CSV、PNG/JPEG；在原生插件页面选择 DSH 已配置的服务商与图片模型，通过 DSH 统一调用；不继承或自动选择主会话模型。旧独立端点配置仍兼容。
+DSH（DeepSeek Harness）原生文档读取与关键词查找插件。支持 PDF、DOCX、PPTX、XLSX、XLS、CSV、PNG/JPEG；在原生插件页面选择 DSH 已配置的服务商与图片模型，通过 DSH 统一调用；不继承或自动选择主会话模型。旧独立端点配置仍兼容。
 
 ## 开源依赖与许可证
 
@@ -17,18 +17,18 @@ MarkItDown 负责原生文档转换；本插件提供 DSH 工具接入、关键�
 
 ## 版本与交付范围
 
-- 插件：0.3.6。
-- DSH 适配基线：0.2.3-alpha.3，提交 `841f76d3c51966375ebed9b25512ebce4ac02079`。宿主兼容范围保持 `>=0.2.0-rc.2 <0.3.0-0`，同时声明 `engines.dsh`（宿主版本范围）与旧版宿主依赖范围。DSH 开发依赖固定 0.2.3-alpha.3，Cordis 4.2.0-alpha.2、Schemastery 3.20.0-alpha.2，客户端验证使用 React 19。旧版本范围声明不代表已逐个执行整体验证。
+- 插件版本为 0.3.8。
+- 适用于 DSH `>=0.3.0-rc.1 <0.4.0-0`。从 0.3.0 的首个候选版开始，允许 0.3 系列后续预发布版和正式版，排除 0.4.0 的所有预发布版和正式版。仍在使用 DSH 0.2.3-alpha.3 时请保留插件 0.3.6。
 - Python 发布包：`markitdown==0.1.7`、`markitdown-ocr==0.1.0`，从 PyPI（Python Package Index，Python 软件包索引）安装；不使用未发布源码快照。
-- Node：`^22.19.0 || >=24.0.0`；推荐 Python 3.12，安装锁定依赖与本次测试均使用 3.12。
+- 运行 DSH 0.3.0-rc.2 需满足宿主的 Node.js 要求 `^24.22.3 || >=26.13.1`。本轮使用 Node.js 24.24.0 与 Python 3.12。
 - 纯源码 ZIP 不含 `node_modules`、`lib`、Python 环境、wheels 或第三方源码；用于本地开发，需要安装依赖并构建。
 - GitHub 安装目录 / `-github.zip` 另外包含预构建的 `lib`。DSH 可直接安装这些文件，不需要在安装时执行 TypeScript / esbuild 构建。
 
 ## 在 DSH 界面通过 GitHub 地址安装
 
-安装仓库：[kialexdl/dsh-document-reader](https://github.com/kialexdl/dsh-document-reader)。仓库包含 0.3.6 源码及同版本预构建产物，可通过 DSH 插件页面使用仓库地址安装。
+本地升级优先使用随附的 dsh-document-reader-0.3.8.tgz 安装包。使用 [GitHub 仓库](https://github.com/kialexdl/dsh-document-reader) 安装前，先确认目标分支的 package.json 已更新到 0.3.8 且包含同版预构建产物。
 
-1. 使用 **DSH 0.2.0-rc.2 或上述兼容范围内的版本**，在实际要使用的配置档中打开侧栏 **插件 → 添加插件 → 安装第三方插件**。
+1. 使用上述兼容范围内的 DSH，在实际要使用的配置档中打开侧栏 **插件 → 添加插件 → 安装第三方插件**。
 2. 粘贴 `https://github.com/kialexdl/dsh-document-reader`，点击 **安装**。
 3. 安装成功后点击 **立即启用**。安装默认是停用状态；安装成功不代表插件已经启用。
 4. 打开 **dsh-document-reader → document-reader → 配置**，确认页面正常加载。已有 Python 环境和图片服务商设置可以继续使用。
@@ -80,6 +80,14 @@ dsh --profile document-reader-test
 必须已有上述兼容范围内的 DSH，以及 `tools`、`fs`、`subprocess` 服务。插件的 npm peerDependencies 不会替你在 profile 中注册这些服务。若使用自己的最小 profile，也需注册工具运行时依赖的 `systemPrompt`。
 
 更新源码后执行 `pnpm install --frozen-lockfile`、`pnpm build` 并重启 profile；Python 锁文件/源码基线变化时，重新运行安装脚本。
+
+## 0.3.8 适配 DSH 0.3.0-rc.2 并放宽版本范围
+
+插件将宿主版本和 10 项 DSH 宿主依赖统一放宽到 `>=0.3.0-rc.1 <0.4.0-0`。开发依赖和锁文件固定在 0.3.0-rc.2，方便复现构建。已有 Python 环境、图片模型配置和工具调用方式保持不变。后续 0.3 系列版本可通过版本检查，具体功能仍取决于宿主接口是否保持兼容。详见[适配说明和验证范围](docs/upgrade-0.3.8.md)。
+
+## 0.3.7 适配 DSH 0.3.0-rc.1
+
+同步宿主版本检查、依赖和锁文件。集成测试按新版会话数据服务和会话存储服务创建会话，验证工具注册、审批、配置和模型选择。原有文档处理逻辑和配置格式保持不变。
 
 ## 0.3.6：适配 DSH 0.2.3-alpha.3
 
@@ -269,7 +277,7 @@ pnpm package:github
 
 PowerShell 对应环境变量：`$env:DOCUMENT_READER_TEST_PYTHON = 'C:\...\python.exe'`，再执行 `pnpm test`。未设置该变量时，集成测试会明确标为 skipped。
 
-打包脚本只收集源码、锁文件、文档、测试源码和脚本；输出 `dist/dsh-document-reader-0.3.6-source.zip`。需要可安装 npm 归档时，构建后可自行执行 `pnpm pack`。
+打包脚本只收集源码、锁文件、文档、测试源码和脚本；输出 `dist/dsh-document-reader-0.3.8-source.zip`。需要可安装 npm 归档时，构建后可自行执行 `pnpm pack`。
 
 内网离线部署可在与目标机器相同 OS/架构/Python 的联网环境执行：
 

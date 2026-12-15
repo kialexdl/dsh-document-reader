@@ -1,14 +1,18 @@
-# GitHub 地址界面安装
+# 通过本地安装包或 GitHub 安装
 
-构建基线：DSH 0.2.3-alpha.3；宿主兼容范围：`>=0.2.0-rc.2 <0.3.0-0`；插件版本为 0.3.6。详见 [0.3.6 升级说明](upgrade-0.3.6.md)。
+插件 0.3.8 的 DSH（DeepSeek Harness）版本范围为 `>=0.3.0-rc.1 <0.4.0-0`。参见[适配说明](upgrade-0.3.8.md)。
 
-## 当前发布状态
+## 本地安装包
 
-安装地址：[https://github.com/kialexdl/dsh-document-reader](https://github.com/kialexdl/dsh-document-reader)。仓库包含 0.3.6 源码及同版本预构建产物。实际远程 DSH 界面安装仍需在目标环境验收，发布源码不代表该安装流程已实测。
+在使用中的配置档内进入“插件 → 添加插件 → 安装第三方插件”，输入本地 `dsh-document-reader-0.3.8.tgz` 的绝对路径。若界面提示已安装，请先备份原有配置再按当前宿主提供的更新方式处理。确认插件已启用，按提示重载或重启。无需在插件源码目录执行构建命令。
 
-## 用户安装流程
+## GitHub 安装前检查
 
-1. 启动安装目标配置档对应的兼容 DSH（最低 0.2.0-rc.2），打开侧栏“插件”。
+通过 [GitHub 仓库](https://github.com/kialexdl/dsh-document-reader) 安装前，确认目标分支已有插件 0.3.8 和同版构建产物，否则使用随附的本地安装包。
+
+## 使用 GitHub 地址安装
+
+1. 启动安装目标配置档对应的兼容 DSH，打开侧栏“插件”。
 2. 选择“添加插件” → “安装第三方插件”。
 3. 输入 `https://github.com/kialexdl/dsh-document-reader`，点击“安装”。需要网络可访问该仓库和 npm registry，运行 DSH 的环境需能执行 Git。
 4. 安装完成后点击“立即启用”。DSH 默认先以停用状态安装。
@@ -62,8 +66,8 @@ pnpm package:source
 
 `pnpm check` 完成 TypeScript / 前端构建、Node 测试和包内容检查。若已安装 Python 测试环境，应设置 `DOCUMENT_READER_TEST_PYTHON` 以运行真实 Loader 集成测试，并单独运行 Python 测试。未设置时 Node 集成测试会明确跳过。
 
-- `dist/dsh-document-reader-0.3.6-github.zip`：包含源码、测试、锁文件和 lib，可作为 GitHub 仓库目录；不包含 node_modules、venv 或密钥。
-- `dist/dsh-document-reader-0.3.6-source.zip`：只含源码、测试、锁文件等，不含 lib；不能原样作为免构建的 GitHub 安装仓库。
+- `dist/dsh-document-reader-0.3.8-github.zip`：包含源码、测试、锁文件和 lib，可作为 GitHub 仓库目录；不包含 node_modules、venv 或密钥。
+- `dist/dsh-document-reader-0.3.8-source.zip`：只含源码、测试、锁文件等，不含 lib；不能原样作为免构建的 GitHub 安装仓库。
 - 普通 npm / pnpm pack 安装包：通过 package.json 的 files 列表包含 lib、Python、提示词、安装脚本、文档和 Cordis patch。
 
 不要为纯 GitHub 安装再添加 prepare/prepack/install/postinstall。编译产物必须与所提交的源代码同批验证。
@@ -74,7 +78,7 @@ pnpm package:source
 
 ## 验收清单
 
-- 界面安装成功，插件显示 0.3.6，并可从停用切换为启用。
+- 界面安装成功，插件显示 0.3.8，并可从停用切换为启用。
 - 配置页面和服务商 / 图片模型选项正常，保存后重新打开保持正确值。
 - 原生文字文档读取和关键词搜索正常，结果有来源定位。
 - Python 未配置时插件仍可安装、启用，实际转换时给出明确依赖错误。

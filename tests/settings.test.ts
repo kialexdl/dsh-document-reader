@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -26,6 +26,7 @@ test("real settings save persists, live references update without remount, stale
       overlayPaths: [],
       telemetryDisabledEnv: undefined,
     };
+    await mkdir(profile.home);
     await writeFile(
       join(root, "package.json"),
       JSON.stringify({
@@ -37,6 +38,8 @@ test("real settings save persists, live references update without remount, stale
     );
     await writeFile(join(root, "cordis.yml"), "[]\n");
     const names = [
+      "@deepseek-ai/dsh-session-data-persisted",
+      "@deepseek-ai/dsh-session-store",
       "@deepseek-ai/dsh-session-projection",
       "@deepseek-ai/dsh-system-prompt",
       "@deepseek-ai/dsh-tool-registry-native",

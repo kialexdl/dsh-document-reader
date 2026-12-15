@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { Context } from "@deepseek-ai/cordis";
 import Loader from "@deepseek-ai/cordis-plugin-loader";
 import Include from "@deepseek-ai/cordis-plugin-include";
-import { Session, SessionId } from "@deepseek-ai/dsh-session";
+import { SessionId } from "@deepseek-ai/dsh-session";
 import { ToolCallId } from "@deepseek-ai/dsh-llm";
 import type { Agent } from "@deepseek-ai/dsh-agent";
 import { FsError } from "@deepseek-ai/dsh-fs";
@@ -22,6 +22,8 @@ test("real Loader registers and unloads both tools without Python installed", as
     await ctx.plugin(Loader);
     ctx.loader.builtins.include = Include;
     const rows = [
+      "@deepseek-ai/dsh-session-data-persisted",
+      "@deepseek-ai/dsh-session-store",
       "@deepseek-ai/dsh-session-projection",
       "@deepseek-ai/dsh-system-prompt",
       "@deepseek-ai/dsh-tool-registry-native",
@@ -72,6 +74,8 @@ test(
       await ctx.plugin(Loader);
       ctx.loader.builtins.include = Include;
       const names = [
+        "@deepseek-ai/dsh-session-data-persisted",
+        "@deepseek-ai/dsh-session-store",
         "@deepseek-ai/dsh-session-projection",
         "@deepseek-ai/dsh-system-prompt",
         "@deepseek-ai/dsh-tool-registry-native",
@@ -102,7 +106,12 @@ test(
       );
       assert.ok(ctx.tools.get("search_document"));
       const scope = ctx.plugin(() => {});
-      const session = Session.create(SessionId("reader-integration"));
+      const data = await ctx.sessionData.create(
+        SessionId("reader-integration"),
+      );
+      const session = ctx.sessions.prepare(data, { mode: "create" });
+      const leave = ctx.sessions.enter(session);
+      ctx.sessions.announce(session);
       // The external caller is deterministic; all filesystem, subprocess and tool services are real.
       const owner = {
         id: session.id,
@@ -121,6 +130,7 @@ test(
         whenIdle: async () => {},
       } as unknown as Agent;
       await ctx.agents.register(owner);
+      scope.ctx.effect(() => leave);
       const path = join(root, "中文 文档.csv");
       await writeFile(path, "name,value\nservice,OpenStack\nneedle,C++\n");
       let conversions = 0;
